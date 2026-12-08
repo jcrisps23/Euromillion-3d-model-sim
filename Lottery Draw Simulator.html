@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lottery Draw Simulator</title>
+<meta name="claude:search" content="An interactive 3D lottery draw simulator with two glass drum machines: a 50-ball main drum and a 12-ball star drum, stirred by spinning paddles with real physics. Press Play to run a new draw; balls drop through the drum valves, roll down clear chutes into results racks, and each finished draw is kept in a history list you can replay. Dark studio look, like a televised lottery draw.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a live televised draw - calm, glossy, a little theatrical.
+   IDEA: the studio set of a lottery draw; the page is the broadcast screen.
+   PICTURE: the two glass machines in 3D, full width, with the results strip under them.
+   COLOUR and TYPE: deep studio navy, gold for stars and the Play button; Barlow Condensed + Barlow.
+   LAYOUT: title, stage, control + results bar, then draw history. */
+:root{color-scheme:dark;--bg:#0a0f1f;--panel:#121a33;--line:#24305a;--ink:#eef1fb;--muted:#9ba7cb;--gold:#ffc531;--gold-ink:#241a00;--navy:#0d2266}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+button{font:600 16px/1 Barlow,system-ui,sans-serif;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.band{padding:clamp(18px,3vw,36px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:12px}
+.top h1{font-size:clamp(32px,4.4vw,48px)}
+.top p{margin:8px 0 0;color:var(--muted);max-width:62ch}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Lottery draw simulator</h1>
+  <p>Two glass drums, real physics. Press Play: the balls mix, then 5 numbers drop from the main drum and 2 stars from the small one. Every finished draw is saved below.</p>
+</div></header>
+
+<style>
+.stage{padding-top:0}
+.view{position:relative;height:clamp(360px,62vh,640px);border-radius:18px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#1b2850 0%,#0a0f1f 70%);border:1px solid var(--line)}
+.view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.pill{position:absolute;left:14px;top:14px;padding:8px 14px;border-radius:999px;background:rgba(10,15,31,.72);border:1px solid var(--line);font-weight:600;font-size:15px;backdrop-filter:blur(6px)}
+.hint{position:absolute;right:14px;bottom:12px;color:var(--muted);font-size:13px}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:16px}
+.play{background:var(--gold);color:var(--gold-ink);border:0;padding:0 26px;font-size:18px;min-width:168px;display:inline-flex;gap:10px;align-items:center;justify-content:center}
+.play svg{width:18px;height:18px}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 18px}
+.ghost:hover{border-color:var(--muted)}
+.results{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
+.results .lbl{color:var(--muted);font-size:14px;margin-right:2px}
+.chip{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 "Barlow Condensed",sans-serif;background:#1a2444;color:#55628a;border:2px dashed #2d3a66;transition:transform .35s}
+.chip.on{border:0;color:#111;background:var(--c);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),inset 0 5px 8px rgba(255,255,255,.35);transform:scale(1.06)}
+.chip.on span{background:#f4f4f4;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.chip.star{border-radius:0;border:0;width:50px;height:50px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#2a3560}
+.chip.star.on{background:var(--gold);color:var(--navy);box-shadow:none}
+.chip.star.on span{background:none;width:100%;height:100%;padding-top:7px;font-size:17px}
+.sep{width:1px;height:34px;background:var(--line);margin:0 4px}
+@media(max-width:600px){.results{margin-left:0}.play{flex:1}.view{height:clamp(300px,96vw,520px)}.hint{display:none}.results .sep{display:none}}
+</style>
+<section class="band stage"><div class="wrap">
+  <div class="view" id="view">
+    <div class="loading" id="loading">Loading the 3D studio…</div>
+    <div class="pill" id="status">Getting ready…</div>
+    <div class="hint">Drag to orbit · scroll to zoom · Space = Play</div>
+  </div>
+  <div class="bar">
+    <button class="play" id="playBtn" disabled><svg viewBox="0 0 20 20" id="playIcon"><path d="M5 3l12 7-12 7z" fill="currentColor"/></svg><span id="playTxt">Play new draw</span></button>
+    <button class="ghost" id="restartBtn" hidden>Start a new draw</button>
+    <div class="results" aria-live="polite">
+      <span class="lbl">Numbers</span><span id="mainChips" style="display:contents"></span>
+      <span class="sep"></span>
+      <span class="lbl">Stars</span><span id="starChips" style="display:contents"></span>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.hist-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hist-head h2{font-size:32px}
+.hist-head .btns{display:flex;gap:10px;flex-wrap:wrap}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.row .n{font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--gold);min-width:58px}
+.row .meta{color:var(--muted);font-size:13px;white-space:nowrap}
+.balls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif;background:var(--c);color:#111;box-shadow:inset 0 -4px 6px rgba(0,0,0,.25)}
+.mini.star{border-radius:0;width:32px;height:32px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:var(--gold);color:var(--navy);box-shadow:none;padding-top:5px;font-size:12px}
+.row .rp{background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-size:15px}
+.empty{color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto}.row .balls{grid-column:1/-1;order:3}}
+</style>
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <div class="hist-head">
+    <h2>Draw history</h2>
+    <div class="btns"><button class="ghost" id="copyBtn">Copy as CSV</button><button class="ghost" id="clearBtn">Clear history</button></div>
+  </div>
+  <ul class="hist" id="hist"></ul>
+  <p class="note">Results come straight from the physics: the ball nearest the drum's exit valve at each draw moment is the one that drops. Each draw keeps its seed, so Replay re-runs it exactly in this browser. History is stored in this browser only.</p>
+</div></section>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+  "cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import * as CANNON from 'cannon-es';
+
+{
+// ------------------------------------------------------------ settings
+const STEP = 1 / 240, BALL_R = 0.07, FLOOR = 0.6, GAP = 0.025;
+const RACK_Y = 0.3, RACK_Z = 1.25, SLOT_GAP = 0.155;
+const MIX = 8, DRAW_GAP = 3, SETTLE = 2.5;
+const TILT = 28 * Math.PI / 180;
+const D = new THREE.Vector3(0, -Math.cos(TILT), Math.sin(TILT));
+const MAIN_COLORS = ['#f2bf0d', '#1d5fd6', '#d9202b', '#1f9a48', '#8b3fbf'];
+const MACH = [
+  { name: 'Main',  n: 50, draw: 5, R: 1.0, x: -1.05, rps: 1.1, per: 10, colors: MAIN_COLORS, label: '#f4f4f4', ink: '#111111' },
+  { name: 'Stars', n: 12, draw: 2, R: 0.7, x: 1.35,  rps: 1.2, per: 12, colors: ['#f2ad1f'],  label: '#0d2266', ink: '#ffd54a' },
+];
+let tcur = MIX;
+for (const m of MACH) { m.times = Array.from({ length: m.draw }, (_, k) => tcur + k * DRAW_GAP); tcur += m.draw * DRAW_GAP; }
+const EVENTS = MACH.flatMap((m, mi) => m.times.map((t, k) => ({ mi, k, step: Math.round(t / STEP) })))
+  .sort((a, b) => a.step - b.step);
+
+// ------------------------------------------------------------ helpers
+const $ = id => document.getElementById(id);
+const smooth = t => t * t * (3 - 2 * t);
+function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const ballColor = (m, i) => m.colors[Math.floor((i - 1) / m.per) % m.colors.length];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ------------------------------------------------------------ renderer + scene
+const view = $('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+view.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0f1f);
+scene.fog = new THREE.Fog(0x0a0f1f, 8, 17);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0.15, 1.05, 0.2);
+controls.enableDamping = true;
+controls.minDistance = 2.5; controls.maxDistance = 14;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+scene.add(new THREE.HemisphereLight(0xa9bfff, 0x0c1020, 0.7));
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(-4, 7, 5); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+key.shadow.bias = -0.0004;
+scene.add(key);
+const rim = new THREE.PointLight(0x6f8cff, 18, 12); rim.position.set(0.3, 3.2, -3); scene.add(rim);
+const fill = new THREE.PointLight(0xffd9a0, 6, 10); fill.position.set(4, 2, 3); scene.add(fill);
+
+const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64),
+  new THREE.MeshStandardMaterial({ color: 0x141b33, roughness: 0.32, metalness: 0.25 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+
+const M = {
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transmission: 1, thickness: 0.04, ior: 1.45, envMapIntensity: 1.4 }),
+  tube: new THREE.MeshPhysicalMaterial({ color: 0xdfeaff, roughness: 0.06, transparent: true, opacity: 0.22, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false }),
+  chrome: new THREE.MeshStandardMaterial({ color: 0xe6e8ee, metalness: 1, roughness: 0.14 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x0d1020, metalness: 0.6, roughness: 0.35 }),
+  led: new THREE.MeshStandardMaterial({ color: 0x2f7bff, emissive: 0x2f7bff, emissiveIntensity: 2.2 }),
+};
+
+// ------------------------------------------------------------ physics world
+const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+world.broadphase = new CANNON.SAPBroadphase(world);
+world.allowSleep = false;
+world.solver.iterations = 10;
+const ballMat = new CANNON.Material('ball'), padMat = new CANNON.Material('pad');
+world.addContactMaterial(new CANNON.ContactMaterial(ballMat, ballMat, { friction: 0.05, restitution: 0.6 }));
+world.addContactMaterial(new CANNON.ContactMaterial(ballMat, padMat, { friction: 0.2, restitution: 0.5 }));
+
+const qFrom = (a, b) => new THREE.Quaternion().setFromUnitVectors(a, b);
+const cyl = (r1, r2, h, mat, seg = 48) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat); o.castShadow = o.receiveShadow = true; return o; };
+
+// ------------------------------------------------------------ ball textures
+function ballTexture(m, n) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = ballColor(m, n); g.fillRect(0, 0, 256, 128);
+  for (const x of [64, 192]) {
+    g.fillStyle = m.label; g.beginPath(); g.arc(x, 64, 27, 0, Math.PI * 2); g.fill();
+    g.fillStyle = m.ink; g.font = '700 ' + (n > 9 ? 30 : 34) + 'px "Barlow Condensed", Barlow, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x, 66);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+const ballGeo = new THREE.SphereGeometry(BALL_R, 32, 18);
+
+// ------------------------------------------------------------ build machines
+for (const m of MACH) {
+  const R = m.R, C = new THREE.Vector3(m.x, FLOOR + R, 0);
+  const hole = C.clone().addScaledVector(D, R);
+  const s = Math.max(R, 0.75);
+  m.C = C; m.hole = hole;
+
+  // glass drum with its exit opening facing D
+  const holeAng = Math.asin(0.1 / R);
+  const g = new THREE.SphereGeometry(R, 72, 48, 0, Math.PI * 2, 0, Math.PI - holeAng);
+  g.applyQuaternion(qFrom(new THREE.Vector3(0, -1, 0), D));
+  const drum = new THREE.Mesh(g, M.glass); drum.position.copy(C); scene.add(drum);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 12, 48), M.chrome);
+  ring.quaternion.copy(qFrom(new THREE.Vector3(0, 0, 1), D)); ring.position.copy(hole).addScaledVector(D, 0.006); scene.add(ring);
+
+  // stand
+  const base = cyl(0.75 * s, 0.78 * s, 0.12, M.dark, 64); base.position.set(C.x, 0.06, 0); scene.add(base);
+  const ped = cyl(0.17, 0.22, FLOOR - 0.12, M.dark); ped.position.set(C.x, 0.12 + (FLOOR - 0.12) / 2, 0); scene.add(ped);
+  const col = cyl(0.3 * s, 0.3 * s, 0.05, M.chrome, 64); col.position.set(C.x, FLOOR - 0.005, 0); scene.add(col);
+  const led = new THREE.Mesh(new THREE.TorusGeometry(0.76 * s, 0.012, 8, 96), M.led); led.rotation.x = Math.PI / 2; led.position.set(C.x, 0.125, 0); scene.add(led);
+
+  // chute + rack
+  const pOut = hole.clone().addScaledVector(D, 0.1);
+  const entry = new THREE.Vector3(C.x + 0.05, RACK_Y, RACK_Z);
+  const bend = new THREE.Vector3(C.x + 0.025, (pOut.y + RACK_Y) / 2 - 0.04, (pOut.z + RACK_Z) / 2);
+  const entryIn = entry.clone().add(new THREE.Vector3(-0.05, 0, 0));
+  m.chute = new THREE.CatmullRomCurve3([hole.clone().addScaledVector(D, 0.035), pOut, bend, entryIn]);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(m.chute, 64, 0.088, 20, false), M.tube));
+  m.rackEnd = entry.x + SLOT_GAP * m.draw + 0.08;
+  const rx0 = entry.x - 0.12;
+  const rack = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, m.rackEnd - rx0, 24, 1, true), M.tube);
+  rack.rotation.z = Math.PI / 2; rack.position.set((rx0 + m.rackEnd) / 2, RACK_Y, RACK_Z); scene.add(rack);
+  for (const x of [rx0, m.rackEnd]) { const c = cyl(0.095, 0.095, 0.02, M.chrome, 32); c.rotation.z = Math.PI / 2; c.position.set(x, RACK_Y, RACK_Z); scene.add(c); }
+  for (const x of [entry.x + 0.03, m.rackEnd - 0.06]) { const p = cyl(0.018, 0.018, RACK_Y - 0.09, M.chrome, 16); p.position.set(x, (RACK_Y - 0.09) / 2, RACK_Z); scene.add(p); }
+  m.entryIn = entryIn;
+
+  // paddle: three blades of boxes hugging the drum floor + hub (one kinematic body)
+  const body = new CANNON.Body({ type: CANNON.Body.KINEMATIC, mass: 0, material: padMat });
+  body.position.set(C.x, C.y, C.z);
+  const vis = new THREE.Group(); scene.add(vis);
+  const surf = r => -Math.sqrt(Math.max(R * R - r * r, 0));
+  const rmax = 0.71 * R, H = 0.16 * Math.max(R, 0.8), T = 0.045, N = 7;
+  for (let b = 0; b < 3; b++) {
+    const a = b * 2 * Math.PI / 3;
+    for (let i = 0; i < N; i++) {
+      const ra = 0.09 + (rmax - 0.09) * i / N, rb = 0.09 + (rmax - 0.09) * (i + 1) / N;
+      const ya = surf(ra), yb = surf(rb), rc = (ra + rb) / 2, ym = (ya + yb) / 2;
+      const sl = Math.atan2(yb - ya, rb - ra), len = Math.hypot(rb - ra, yb - ya);
+      const h = H * (1 - 0.35 * rc / rmax), off = GAP + h / 2;
+      const cr = rc - Math.sin(sl) * off, cy = ym + Math.cos(sl) * off;
+      const pos = new THREE.Vector3(cr * Math.cos(a), cy, -cr * Math.sin(a));
+      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a)
+        .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), sl));
+      const hx = len / 2 + 0.006;
+      body.addShape(new CANNON.Box(new CANNON.Vec3(hx, h / 2, T / 2)), new CANNON.Vec3(pos.x, pos.y, pos.z), new CANNON.Quaternion(q.x, q.y, q.z, q.w));
+      const bm = new THREE.Mesh(new THREE.BoxGeometry(hx * 2, h, T), M.chrome);
+      bm.position.copy(pos); bm.quaternion.copy(q); bm.castShadow = true; vis.add(bm);
+    }
+  }
+  const hubY = surf(0) + GAP + 0.09;
+  body.addShape(new CANNON.Cylinder(0.07, 0.11, 0.18, 20), new CANNON.Vec3(0, hubY, 0));
+  const hub = cyl(0.07, 0.11, 0.18, M.chrome, 32); hub.position.y = hubY; vis.add(hub);
+  world.addBody(body);
+  m.paddle = body; m.paddleVis = vis;
+
+  // balls
+  m.balls = [];
+  for (let n = 1; n <= m.n; n++) {
+    const mesh = new THREE.Mesh(ballGeo, new THREE.MeshPhysicalMaterial({ map: ballTexture(m, n), roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.12 }));
+    mesh.castShadow = true; scene.add(mesh);
+    const bb = new CANNON.Body({ mass: 0.03, shape: new CANNON.Sphere(BALL_R), material: ballMat, linearDamping: 0.04, angularDamping: 0.1 });
+    m.balls.push({ n, m, mesh, body: bb, inWorld: false, tween: null });
+  }
+}
+
+// ------------------------------------------------------------ simulation state
+let sim = null;          // current draw
+let state = 'loading';   // loading | ready | running | paused | done
+
+function spawn(m, r) {
+  const pts = [], g = 0.17;
+  for (let z = -6; z <= 6; z++) for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) {
+    const p = new THREE.Vector3(x * g + (r() - 0.5) * 0.04, y * g + (r() - 0.5) * 0.04, z * g + (r() - 0.5) * 0.04);
+    if (p.length() < m.R - 0.2 && p.y > -0.3 * m.R) pts.push(p.add(m.C));
+  }
+  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
+  return pts;
+}
+
+function resetSim(seed) {
+  const r = rng(seed);
+  for (const m of MACH) {
+    m.paddle.quaternion.set(0, 0, 0, 1); m.paddle.angularVelocity.set(0, 0, 0);
+    const pts = spawn(m, r);
+    m.balls.forEach((b, i) => {
+      if (b.inWorld) world.removeBody(b.body);
+      b.body.position.set(pts[i].x, pts[i].y, pts[i].z);
+      b.body.velocity.set(0, 0, 0); b.body.angularVelocity.set(0, 0, 0);
+      const e = new THREE.Euler(r() * 6.283, r() * 6.283, r() * 6.283);
+      const q = new THREE.Quaternion().setFromEuler(e);
+      b.body.quaternion.set(q.x, q.y, q.z, q.w);
+      world.addBody(b.body); b.inWorld = true; b.tween = null;
+      b.mesh.position.copy(pts[i]); b.mesh.quaternion.copy(q);
+    });
+  }
+  world.contacts.length = 0;
+}
+
+function contain() {
+  for (const m of MACH) {
+    const max = m.R - BALL_R;
+    for (const b of m.balls) {
+      if (!b.inWorld) continue;
+      const p = b.body.position, v = b.body.velocity;
+      const dx = p.x - m.C.x, dy = p.y - m.C.y, dz = p.z - m.C.z;
+      const L = Math.hypot(dx, dy, dz);
+      if (L > max) {
+        const nx = dx / L, ny = dy / L, nz = dz / L;
+        p.set(m.C.x + nx * max, m.C.y + ny * max, m.C.z + nz * max);
+        const vn = v.x * nx + v.y * ny + v.z * nz;
+        if (vn > 0) { const k = 1.55 * vn; v.x -= k * nx; v.y -= k * ny; v.z -= k * nz; }
+        v.x *= 0.997; v.y *= 0.997; v.z *= 0.997;
+      }
+    }
+  }
+}
+
+function paddleSpeed(m, t) {
+  const w = -m.rps * 2 * Math.PI;
+  if (sim && sim.stopAt != null && t > sim.stopAt - SETTLE) return w * Math.max(0, 1 - (t - (sim.stopAt - SETTLE)) / 1.2);
+  return w * Math.min(1, t / 2);
+}
+
+// path of a drawn ball: drum -> valve -> chute -> rack slot
+function makeTween(b, k, t0) {
+  const m = b.m, start = new THREE.Vector3().copy(b.body.position);
+  const inside = m.hole.clone().addScaledVector(D, -0.06), valve = m.hole.clone().addScaledVector(D, 0.035);
+  const slot = new THREE.Vector3(m.rackEnd - 0.06 - BALL_R - k * SLOT_GAP, RACK_Y, RACK_Z);
+  const d1 = 0.27, d2 = 0.12, d3 = 0.6, d4 = 0.62 + 0.07 * (m.draw - k);
+  const q = new THREE.Quaternion(b.body.quaternion.x, b.body.quaternion.y, b.body.quaternion.z, b.body.quaternion.w);
+  return {
+    t0, k, total: d1 + d2 + d3 + d4, q, last: start.clone(), rackLeg: d4, rackStart: d1 + d2 + d3,
+    pos(t) {
+      let u = t - t0;
+      if (u < d1) return start.clone().lerp(inside, smooth(u / d1)); u -= d1;
+      if (u < d2) { const x = u / d2; return inside.clone().lerp(valve, x * x); } u -= d2;
+      if (u < d3) { const x = u / d3; return m.chute.getPointAt(Math.min(1, x * (0.45 + 0.55 * x))); } u -= d3;
+      const x = Math.min(1, u / d4); return m.entryIn.clone().lerp(slot, 1 - Math.pow(1 - x, 2.4));
+    },
+  };
+}
+const UP = new THREE.Vector3(0, 1, 0), ID = new THREE.Quaternion();
+function updateTween(b, t) {
+  const tw = b.tween, p = tw.pos(Math.min(t, tw.t0 + tw.total));
+  const dlt = p.clone().sub(tw.last);
+  const dist = dlt.length();
+  if (dist > 1e-6) {
+    const axis = new THREE.Vector3().crossVectors(UP, dlt).normalize();
+    if (axis.lengthSq() > 0.5) tw.q.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, dist / BALL_R));
+  }
+  const u = t - tw.t0 - tw.rackStart;
+  if (u > tw.rackLeg * 0.45) tw.q.slerp(ID, Math.min(1, (u - tw.rackLeg * 0.45) / (tw.rackLeg * 0.55)) ** 2);
+  tw.last.copy(p);
+  b.mesh.position.copy(p); b.mesh.quaternion.copy(tw.q);
+  if (!tw.landed && t >= tw.t0 + tw.total) { tw.landed = true; onLanded(b); }
+}
+
+function stepOnce() {
+  const t = sim.step * STEP;
+  for (const m of MACH) m.paddle.angularVelocity.set(0, paddleSpeed(m, t), 0);
+  world.step(STEP);
+  contain();
+  sim.step++;
+  while (sim.ev < EVENTS.length && EVENTS[sim.ev].step === sim.step) {
+    const e = EVENTS[sim.ev++], m = MACH[e.mi];
+    const hole = m.hole;
+    let best = null, bd = 1e9;
+    for (const b of m.balls) if (b.inWorld) {
+      const p = b.body.position, d = Math.hypot(p.x - hole.x, p.y - hole.y, p.z - hole.z);
+      if (d < bd) { bd = d; best = b; }
+    }
+    world.removeBody(best.body); best.inWorld = false;
+    best.tween = makeTween(best, e.k, sim.step * STEP);
+    sim.drawn[e.mi].push(best.n);
+    if (sim.ev === EVENTS.length) sim.stopAt = best.tween.t0 + best.tween.total + SETTLE;
+  }
+  if (sim.stopAt != null && sim.step * STEP >= sim.stopAt) finish();
+}
+
+// ------------------------------------------------------------ UI
+const mainChips = $('mainChips'), starChips = $('starChips');
+function resetChips() {
+  mainChips.innerHTML = Array.from({ length: 5 }, () => '<span class="chip"><span>?</span></span>').join('');
+  starChips.innerHTML = Array.from({ length: 2 }, () => '<span class="chip star"><span>★</span></span>').join('');
+}
+function onLanded(b) {
+  const isStar = b.m.name === 'Stars';
+  const box = isStar ? starChips : mainChips;
+  const chip = box.children[b.tween.k];
+  chip.classList.add('on'); chip.style.setProperty('--c', ballColor(b.m, b.n));
+  chip.firstElementChild.textContent = b.n;
+}
+
+const HKEY = 'lottery-sim-history-v1';
+let history = [];
+try { history = JSON.parse(localStorage.getItem(HKEY) || '[]'); if (!Array.isArray(history)) history = []; } catch (e) { history = []; }
+const saveHistory = () => { try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch (e) { } };
+
+function renderHistory() {
+  const el = $('hist');
+  if (!history.length) { el.innerHTML = '<li class="empty">No draws yet. Press Play to run the first one.</li>'; return; }
+  el.innerHTML = history.slice().reverse().map(h => `
+    <li class="row">
+      <span class="n">#${esc(h.n)}</span>
+      <div class="balls">
+        ${h.main.map(x => `<span class="mini" style="--c:${ballColor(MACH[0], x)}">${esc(x)}</span>`).join('')}
+        <span class="sep" style="height:22px"></span>
+        ${h.stars.map(x => `<span class="mini star">${esc(x)}</span>`).join('')}
+        <span class="meta">&nbsp;${esc(h.time)}</span>
+      </div>
+      <button class="rp" data-n="${esc(h.n)}">Replay</button>
+    </li>`).join('');
+}
+$('hist').addEventListener('click', e => {
+  const btn = e.target.closest('.rp'); if (!btn) return;
+  const h = history.find(x => String(x.n) === btn.dataset.n); if (h) startDraw(h.seed, h);
+  view.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+
+let clearArmed = null;
+$('clearBtn').addEventListener('click', () => {
+  const b = $('clearBtn');
+  if (!clearArmed) { b.textContent = 'Click again to clear'; clearArmed = setTimeout(() => { b.textContent = 'Clear history'; clearArmed = null; }, 3000); return; }
+  clearTimeout(clearArmed); clearArmed = null; b.textContent = 'Clear history';
+  history = []; saveHistory(); renderHistory();
+});
+$('copyBtn').addEventListener('click', async () => {
+  const csv = ['draw,time,seed,numbers,stars', ...history.map(h => [h.n, h.time, h.seed, h.main.join(' '), h.stars.join(' ')].join(','))].join('\n');
+  const b = $('copyBtn');
+  try { await navigator.clipboard.writeText(csv); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Copy blocked'; }
+  setTimeout(() => b.textContent = 'Copy as CSV', 1600);
+});
+
+const playBtn = $('playBtn'), playTxt = $('playTxt'), playIcon = $('playIcon'), restartBtn = $('restartBtn'), status = $('status');
+const ICON_PLAY = '<path d="M5 3l12 7-12 7z" fill="currentColor"/>', ICON_PAUSE = '<path d="M5 3h4v14H5zM11 3h4v14h-4z" fill="currentColor"/>';
+function setState(s) {
+  state = s;
+  playBtn.disabled = s === 'loading';
+  playIcon.innerHTML = s === 'running' ? ICON_PAUSE : ICON_PLAY;
+  playTxt.textContent = s === 'running' ? 'Pause' : s === 'paused' ? 'Resume' : 'Play new draw';
+  restartBtn.hidden = s !== 'paused';
+}
+function updateStatus() {
+  if (state === 'ready') { status.textContent = 'Ready. Press Play for a new draw'; return; }
+  if (state === 'done') { status.textContent = sim.replay ? `Replay of draw #${sim.replay.n} complete` : `Draw #${sim.n} complete`; return; }
+  const t = sim.step * STEP, label = sim.replay ? `Replay #${sim.replay.n}` : `Draw #${sim.n}`;
+  const nd = sim.ev;
+  let msg;
+  if (nd === 0) msg = `Mixing… first ball in ${Math.max(0, MIX - t).toFixed(1)} s`;
+  else if (nd < EVENTS.length) { const e = EVENTS[nd], m = MACH[e.mi]; msg = `${m.name === 'Stars' ? 'Star' : 'Number'} ${e.k + 1} of ${m.draw} in ${Math.max(0, e.step * STEP - t).toFixed(1)} s`; }
+  else msg = 'Last ball on its way…';
+  status.textContent = `${label} · ${msg}${state === 'paused' ? ' · paused' : ''}`;
+}
+
+function startDraw(seed, replayOf = null) {
+  seed = seed ?? ((Math.random() * 2 ** 31) >>> 0 || 1);
+  resetSim(seed);
+  sim = { seed, step: 0, ev: 0, drawn: [[], []], stopAt: null, replay: replayOf,
+          n: replayOf ? replayOf.n : (history.reduce((a, h) => Math.max(a, h.n), 0) + 1) };
+  acc = 0; resetChips(); setState('running');
+}
+function finish() {
+  setState('done');
+  for (const m of MACH) m.paddle.angularVelocity.set(0, 0, 0);
+  if (!sim.replay) {
+    const now = new Date();
+    const time = now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    history.push({ n: sim.n, seed: sim.seed, time, main: sim.drawn[0], stars: sim.drawn[1] });
+    saveHistory(); renderHistory();
+  }
+}
+function mainAction() {
+  if (state === 'running') setState('paused');
+  else if (state === 'paused') setState('running');
+  else if (state === 'ready' || state === 'done') startDraw();
+}
+playBtn.addEventListener('click', mainAction);
+restartBtn.addEventListener('click', () => startDraw());
+addEventListener('keydown', e => {
+  if (e.code !== 'Space' || e.target.closest('button,input,textarea')) return;
+  e.preventDefault(); if (!playBtn.disabled) mainAction();
+});
+
+// ------------------------------------------------------------ loop
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const vfov = camera.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
+  const dist = Math.max(6.6, 2.35 / Math.tan(hfov / 2));
+  if (!resize.done) { camera.position.copy(controls.target).add(new THREE.Vector3(0.12, 0.38, 1).normalize().multiplyScalar(dist)); resize.done = true; }
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(view);
+
+let acc = 0, lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  if (state === 'running') {
+    acc = Math.min(acc + dt, 0.25);
+    let n = 0;
+    while (acc >= STEP && state === 'running' && n < 60) { stepOnce(); acc -= STEP; n++; }
+  }
+  if (sim) {
+    const t = sim.step * STEP;
+    for (const m of MACH) {
+      m.paddleVis.position.copy(m.paddle.position); m.paddleVis.quaternion.copy(m.paddle.quaternion);
+      for (const b of m.balls) {
+        if (b.inWorld) { b.mesh.position.copy(b.body.position); b.mesh.quaternion.copy(b.body.quaternion); }
+        else if (b.tween) updateTween(b, t);
+      }
+    }
+    updateStatus();
+  }
+  controls.update();
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+// opening scene: balls already resting in the drums
+renderHistory(); resetChips();
+const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+fontsReady.then(() => {
+  for (const m of MACH) for (const b of m.balls) { b.mesh.material.map.dispose(); b.mesh.material.map = ballTexture(m, b.n); b.mesh.material.needsUpdate = true; }
+});
+resetSim(12345);
+sim = { seed: 12345, step: 0, ev: 0, drawn: [[], []], stopAt: null, replay: null, n: 0 };
+for (let i = 0; i < 360; i++) { world.step(STEP); contain(); }
+$('loading').remove();
+setState('ready'); status.textContent = 'Ready. Press Play for a new draw';
+window.__lottery = { get state() { return state; }, get sim() { return sim; }, startDraw, stepOnce };
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
