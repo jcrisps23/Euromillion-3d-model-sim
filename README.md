@@ -1,5 +1,6 @@
 # Euromillion-3d-model-sim
 lottery draw simulator
+
 How it works:
 
 Press Play (or the space bar): the balls drop into the drums and mix for 8 seconds. Then 5 numbers come from the main drum and 2 stars from the small drum, one every 3 seconds. Each ball rolls down its chute into the rack, number facing you.
