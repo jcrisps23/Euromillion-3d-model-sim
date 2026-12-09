@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lottery Draw Simulator</title>
-<meta name="claude:search" content="An interactive 3D lottery draw simulator with two glass drum machines: a 50-ball main drum and a 12-ball star drum, stirred by spinning paddles with real physics. Press Play to run a new draw; balls drop through the drum valves, roll down clear chutes into results racks, and each finished draw is kept in a history list you can replay. Dark studio look, like a televised lottery draw.">
+<meta name="claude:search" content="An interactive 3D lottery draw simulator modelled on a televised European draw: an upright clear wheel with spinning spokes for 50 dark-red balls loaded from a rack above it, and a glass sphere for 12 orange star balls released from shelves inside it, all with real physics. Press Play to run a new draw; the machines take turns, drawn balls roll onto results rails, and finished draws are kept in a history you can replay.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style>
 <header class="band top"><div class="wrap">
   <h1>Lottery draw simulator</h1>
-  <p>Two glass drums, real physics. Press Play: the balls mix, then 5 numbers drop from the main drum and 2 stars from the small one. Every finished draw is saved below.</p>
+  <p>Modelled on the real draw machines, with real physics. Press Play: 50 balls drop from the rack into the wheel and 5 numbers are drawn. Then the wheel stops, the 12 stars drop off their shelves inside the sphere, and 2 are drawn. Every finished draw is saved below.</p>
 </div></header>
 
 <style>
@@ -52,10 +52,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .results{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-left:auto}
 .results .lbl{color:var(--muted);font-size:14px;margin-right:2px}
 .chip{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 "Barlow Condensed",sans-serif;background:#1a2444;color:#55628a;border:2px dashed #2d3a66;transition:transform .35s}
-.chip.on{border:0;color:#111;background:var(--c);box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),inset 0 5px 8px rgba(255,255,255,.35);transform:scale(1.06)}
-.chip.on span{background:#f4f4f4;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
+.chip.on{border:0;color:#3b130e;background:#8c1424;box-shadow:inset 0 -6px 10px rgba(0,0,0,.25),inset 0 5px 8px rgba(255,255,255,.35);transform:scale(1.06)}
+.chip.on span{background:#f1e3c4;border-radius:50%;width:30px;height:30px;display:grid;place-items:center}
 .chip.star{border-radius:0;border:0;width:50px;height:50px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#2a3560}
-.chip.star.on{background:var(--gold);color:var(--navy);box-shadow:none}
+.chip.star.on{background:#f08a1c;color:#1d1d1d;box-shadow:none}
 .chip.star.on span{background:none;width:100%;height:100%;padding-top:7px;font-size:17px}
 .sep{width:1px;height:34px;background:var(--line);margin:0 4px}
 @media(max-width:600px){.results{margin-left:0}.play{flex:1}.view{height:clamp(300px,96vw,520px)}.hint{display:none}.results .sep{display:none}}
@@ -86,8 +86,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row .n{font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--gold);min-width:58px}
 .row .meta{color:var(--muted);font-size:13px;white-space:nowrap}
 .balls{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif;background:var(--c);color:#111;box-shadow:inset 0 -4px 6px rgba(0,0,0,.25)}
-.mini.star{border-radius:0;width:32px;height:32px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:var(--gold);color:var(--navy);box-shadow:none;padding-top:5px;font-size:12px}
+.mini{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 15px/1 "Barlow Condensed",sans-serif;background:#8c1424;color:#f1e3c4;box-shadow:inset 0 -4px 6px rgba(0,0,0,.25)}
+.mini.star{border-radius:0;width:32px;height:32px;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:#f08a1c;color:#1d1d1d;box-shadow:none;padding-top:5px;font-size:12px}
 .row .rp{background:transparent;color:var(--ink);border:1px solid var(--line);padding:0 14px;font-size:15px}
 .empty{color:var(--muted);padding:18px;border:1px dashed var(--line);border-radius:14px;text-align:center}
 .note{color:var(--muted);font-size:13px;margin-top:14px}
@@ -99,7 +99,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
     <div class="btns"><button class="ghost" id="copyBtn">Copy as CSV</button><button class="ghost" id="clearBtn">Clear history</button></div>
   </div>
   <ul class="hist" id="hist"></ul>
-  <p class="note">Results come straight from the physics: the ball nearest the drum's exit valve at each draw moment is the one that drops. Each draw keeps its seed, so Replay re-runs it exactly in this browser. History is stored in this browser only.</p>
+  <p class="note">Results come straight from the physics: the ball nearest the drum's exit at each draw moment is the one that drops. Each draw keeps its seed, so Replay re-runs it exactly in this browser. Draws made on the earlier version of the machines stay in the list but can't be replayed. History is stored in this browser only.</p>
 </div></section>
 
 <script type="importmap">
@@ -117,27 +117,35 @@ import * as CANNON from 'cannon-es';
 
 {
 // ------------------------------------------------------------ settings
-const STEP = 1 / 240, BALL_R = 0.07, FLOOR = 0.6, GAP = 0.025;
-const RACK_Y = 0.3, RACK_Z = 1.25, SLOT_GAP = 0.155;
-const MIX = 8, DRAW_GAP = 3, SETTLE = 2.5;
+// Same layout and timing as the Blender scene (1 Blender frame = 1/30 s).
+const STEP = 1 / 240, BALL_R = 0.07, PED_H = 0.9, PITCH = 0.158, SLOT_GAP = 0.155;
 const TILT = 28 * Math.PI / 180;
-const D = new THREE.Vector3(0, -Math.cos(TILT), Math.sin(TILT));
-const MAIN_COLORS = ['#f2bf0d', '#1d5fd6', '#d9202b', '#1f9a48', '#8b3fbf'];
-const MACH = [
-  { name: 'Main',  n: 50, draw: 5, R: 1.0, x: -1.05, rps: 1.1, per: 10, colors: MAIN_COLORS, label: '#f4f4f4', ink: '#111111' },
-  { name: 'Stars', n: 12, draw: 2, R: 0.7, x: 1.35,  rps: 1.2, per: 12, colors: ['#f2ad1f'],  label: '#0d2266', ink: '#ffd54a' },
-];
-let tcur = MIX;
-for (const m of MACH) { m.times = Array.from({ length: m.draw }, (_, k) => tcur + k * DRAW_GAP); tcur += m.draw * DRAW_GAP; }
+const D = new THREE.Vector3(0, -Math.cos(TILT), Math.sin(TILT));      // sphere exit, toward the camera
+const T = {
+  mainRelease: 20 / 30, mainLid: 150 / 30, mainSpin: 150 / 30,
+  mainDraws: [330, 420, 510, 600, 690].map(f => f / 30),
+};
+T.mainStop = T.mainDraws[4] + 70 / 30;
+T.starRelease = T.mainStop + 40 / 30;
+T.starSpin = T.starRelease + 1;
+T.starDraws = [T.starSpin + 6, T.starSpin + 9];
+const SETTLE = 2.5;
+const VERSION = 2;                       // history entries made by this machine version
+
+const MAIN = { name: 'Main', kind: 'wheel', n: 50, draw: 5, R: 0.9, DW: 0.42, x: -1.45, standH: 0.5, rps: 0.45,
+  pedR: 1.3, cols: 10, rows: 5, ball: '#8c1424', label: '#f1e3c4', ink: '#3b130e', times: T.mainDraws };
+const STARS = { name: 'Stars', kind: 'sphere', n: 12, draw: 2, R: 0.63, x: 1.65, standH: 0.35, rps: 1.2,
+  pedR: 0.95, cols: 6, rows: 2, ball: '#f08a1c', label: '#fbfaf6', ink: '#1d1d1d', times: T.starDraws };
+const MACH = [MAIN, STARS];
 const EVENTS = MACH.flatMap((m, mi) => m.times.map((t, k) => ({ mi, k, step: Math.round(t / STEP) })))
   .sort((a, b) => a.step - b.step);
 
 // ------------------------------------------------------------ helpers
 const $ = id => document.getElementById(id);
-const smooth = t => t * t * (3 - 2 * t);
+const smooth = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const ballColor = (m, i) => m.colors[Math.floor((i - 1) / m.per) % m.colors.length];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
 
 // ------------------------------------------------------------ renderer + scene
 const view = $('view');
@@ -151,42 +159,48 @@ view.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a0f1f);
-scene.fog = new THREE.Fog(0x0a0f1f, 8, 17);
+scene.fog = new THREE.Fog(0x0a0f1f, 11, 22);
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
-const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0.15, 1.05, 0.2);
+controls.target.set(0.1, 2.1, 0.2);
 controls.enableDamping = true;
-controls.minDistance = 2.5; controls.maxDistance = 14;
+controls.minDistance = 2.5; controls.maxDistance = 18;
 controls.maxPolarAngle = Math.PI * 0.49;
 
-scene.add(new THREE.HemisphereLight(0xa9bfff, 0x0c1020, 0.7));
-const key = new THREE.DirectionalLight(0xffffff, 2.4);
-key.position.set(-4, 7, 5); key.castShadow = true;
+scene.add(new THREE.HemisphereLight(0xb4c6ff, 0x1a1408, 0.75));
+const key = new THREE.DirectionalLight(0xffffff, 2.3);
+key.position.set(-4, 8, 6); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
-Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+Object.assign(key.shadow.camera, { left: -5, right: 5, top: 6, bottom: -2, near: 1, far: 25 });
 key.shadow.bias = -0.0004;
 scene.add(key);
-const rim = new THREE.PointLight(0x6f8cff, 18, 12); rim.position.set(0.3, 3.2, -3); scene.add(rim);
-const fill = new THREE.PointLight(0xffd9a0, 6, 10); fill.position.set(4, 2, 3); scene.add(fill);
+const rim = new THREE.PointLight(0x6f8cff, 22, 14); rim.position.set(0.2, 4.5, -3.5); scene.add(rim);
+const fill = new THREE.PointLight(0xffd9a0, 8, 12); fill.position.set(4.5, 3, 4); scene.add(fill);
 
 const floor = new THREE.Mesh(new THREE.CircleGeometry(40, 64),
-  new THREE.MeshStandardMaterial({ color: 0x141b33, roughness: 0.32, metalness: 0.25 }));
+  new THREE.MeshStandardMaterial({ color: 0x8a7350, roughness: 0.38, metalness: 0.3 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
 const M = {
   glass: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transmission: 1, thickness: 0.04, ior: 1.45, envMapIntensity: 1.4 }),
-  tube: new THREE.MeshPhysicalMaterial({ color: 0xdfeaff, roughness: 0.06, transparent: true, opacity: 0.22, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false }),
+  glassSide: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transmission: 1, thickness: 0.04, ior: 1.45, envMapIntensity: 1.4, side: THREE.DoubleSide }),
+  clear: new THREE.MeshPhysicalMaterial({ color: 0xe6efff, roughness: 0.06, transparent: true, opacity: 0.2, envMapIntensity: 2, side: THREE.DoubleSide, depthWrite: false }),
+  acrylic: new THREE.MeshPhysicalMaterial({ color: 0xeef4ff, roughness: 0.1, transparent: true, opacity: 0.38, envMapIntensity: 2.2, depthWrite: false }),
   chrome: new THREE.MeshStandardMaterial({ color: 0xe6e8ee, metalness: 1, roughness: 0.14 }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x0d1020, metalness: 0.6, roughness: 0.35 }),
-  led: new THREE.MeshStandardMaterial({ color: 0x2f7bff, emissive: 0x2f7bff, emissiveIntensity: 2.2 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xe9ecf2, roughness: 0.32 }),
+  inner: new THREE.MeshPhysicalMaterial({ color: 0xdfe7f2, roughness: 0.18, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.1 }),   // solid: parts behind glass must be opaque to show
+  blue: new THREE.MeshStandardMaterial({ color: 0x2850ff, emissive: 0x1d46ff, emissiveIntensity: 1.6 }),
 };
+const mesh = (geo, mat, shadow = true) => { const o = new THREE.Mesh(geo, mat); o.castShadow = shadow; o.receiveShadow = true; return o; };
+const add = (o, ...p) => { if (p.length) o.position.set(...p); scene.add(o); return o; };
+const qFrom = (a, b) => new THREE.Quaternion().setFromUnitVectors(a, b);
 
 // ------------------------------------------------------------ physics world
-const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) });
+const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.81, 0) });
 world.broadphase = new CANNON.SAPBroadphase(world);
 world.allowSleep = false;
 world.solver.iterations = 10;
@@ -194,202 +208,341 @@ const ballMat = new CANNON.Material('ball'), padMat = new CANNON.Material('pad')
 world.addContactMaterial(new CANNON.ContactMaterial(ballMat, ballMat, { friction: 0.05, restitution: 0.6 }));
 world.addContactMaterial(new CANNON.ContactMaterial(ballMat, padMat, { friction: 0.2, restitution: 0.5 }));
 
-const qFrom = (a, b) => new THREE.Quaternion().setFromUnitVectors(a, b);
-const cyl = (r1, r2, h, mat, seg = 48) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), mat); o.castShadow = o.receiveShadow = true; return o; };
-
-// ------------------------------------------------------------ ball textures
+// ------------------------------------------------------------ ball textures (number on four sides)
 function ballTexture(m, n) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = ballColor(m, n); g.fillRect(0, 0, 256, 128);
-  for (const x of [64, 192]) {
-    g.fillStyle = m.label; g.beginPath(); g.arc(x, 64, 27, 0, Math.PI * 2); g.fill();
-    g.fillStyle = m.ink; g.font = '700 ' + (n > 9 ? 30 : 34) + 'px "Barlow Condensed", Barlow, sans-serif';
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x, 66);
+  g.fillStyle = m.ball; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = m.label; g.fillRect(0, 0, 512, 22); g.fillRect(0, 234, 512, 22);   // pole caps
+  for (const x of [0, 128, 256, 384, 512]) {
+    g.fillStyle = m.label; g.beginPath(); g.ellipse(x, 128, 44, 50, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = m.ink; g.font = '700 ' + (n > 9 ? 50 : 58) + 'px "Barlow Condensed", Barlow, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), x, 132);
+    if (n === 6 || n === 9) g.fillRect(x - 13, 160, 26, 4);                            // 6 vs 9 underline
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 const ballGeo = new THREE.SphereGeometry(BALL_R, 32, 18);
 
-// ------------------------------------------------------------ build machines
-for (const m of MACH) {
-  const R = m.R, C = new THREE.Vector3(m.x, FLOOR + R, 0);
-  const hole = C.clone().addScaledVector(D, R);
-  const s = Math.max(R, 0.75);
-  m.C = C; m.hole = hole;
+// ------------------------------------------------------------ shared parts
+function pedestal(x, r) {
+  const top = mesh(new THREE.CylinderGeometry(r, r, 0.1, 64), M.white); add(top, x, PED_H - 0.05, 0);
+  const base = mesh(new THREE.CylinderGeometry(r, r, 0.08, 64), M.white); add(base, x, 0.04, 0);
+  add(mesh(new THREE.CylinderGeometry(r - 0.07, r - 0.07, PED_H - 0.16, 48), M.blue, false), x, PED_H / 2, 0);
+  const r2 = rng(Math.round(r * 1000)), hgt = PED_H - 0.17;
+  for (let i = 0; i < 16; i++) {                       // organic white struts round the rim
+    const a = (i / 16) * Math.PI * 2 + (r2() - 0.5) * 0.16;
+    const w = (0.16 + r2() * 0.14) * r, tilt = (i % 2 ? 0.45 : -0.45) + (r2() - 0.5) * 0.3;
+    const s = mesh(new THREE.BoxGeometry(w, hgt * 1.12, 0.05), M.white);
+    s.position.set(x + Math.sin(a) * (r - 0.03), PED_H / 2, Math.cos(a) * (r - 0.03));
+    s.rotation.set(0, a, tilt, 'YXZ');
+    scene.add(s);
+  }
+}
+function railFor(m, pts) {
+  m.chute = new THREE.CatmullRomCurve3(pts);
+  add(mesh(new THREE.TubeGeometry(m.chute, 64, 0.088, 20, false), M.clear, false));
+  const entry = pts[pts.length - 1];
+  const right = entry.x + 0.12, left = entry.x - (SLOT_GAP * m.draw + 0.22);
+  const rail = mesh(new THREE.CylinderGeometry(0.088, 0.088, right - left, 24, 1, true), M.clear, false);
+  rail.rotation.z = Math.PI / 2; add(rail, (left + right) / 2, entry.y, entry.z);
+  for (const x of [left, right]) { const c = mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.02, 32), M.chrome); c.rotation.z = Math.PI / 2; add(c, x, entry.y, entry.z); }
+  for (const x of [left + 0.06, right - 0.06]) { const h = entry.y - 0.09 - PED_H; add(mesh(new THREE.CylinderGeometry(0.016, 0.016, h, 12), M.chrome), x, PED_H + h / 2, entry.z); }
+  m.slots = Array.from({ length: m.draw }, (_, k) => V3(left + 0.06 + BALL_R + k * SLOT_GAP, entry.y, entry.z));
+}
+function makeBalls(m) {
+  m.balls = [];
+  for (let n = 1; n <= m.n; n++) {
+    const mm = mesh(ballGeo, new THREE.MeshPhysicalMaterial({ map: ballTexture(m, n), roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }));
+    scene.add(mm);
+    const body = new CANNON.Body({ mass: 0.03, shape: new CANNON.Sphere(BALL_R), material: ballMat, linearDamping: 0.04, angularDamping: 0.1 });
+    m.balls.push({ n, m, mesh: mm, body, inWorld: false, inside: false, tween: null });
+  }
+}
 
-  // glass drum with its exit opening facing D
-  const holeAng = Math.asin(0.1 / R);
-  const g = new THREE.SphereGeometry(R, 72, 48, 0, Math.PI * 2, 0, Math.PI - holeAng);
-  g.applyQuaternion(qFrom(new THREE.Vector3(0, -1, 0), D));
-  const drum = new THREE.Mesh(g, M.glass); drum.position.copy(C); scene.add(drum);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.016, 12, 48), M.chrome);
-  ring.quaternion.copy(qFrom(new THREE.Vector3(0, 0, 1), D)); ring.position.copy(hole).addScaledVector(D, 0.006); scene.add(ring);
-
-  // stand
-  const base = cyl(0.75 * s, 0.78 * s, 0.12, M.dark, 64); base.position.set(C.x, 0.06, 0); scene.add(base);
-  const ped = cyl(0.17, 0.22, FLOOR - 0.12, M.dark); ped.position.set(C.x, 0.12 + (FLOOR - 0.12) / 2, 0); scene.add(ped);
-  const col = cyl(0.3 * s, 0.3 * s, 0.05, M.chrome, 64); col.position.set(C.x, FLOOR - 0.005, 0); scene.add(col);
-  const led = new THREE.Mesh(new THREE.TorusGeometry(0.76 * s, 0.012, 8, 96), M.led); led.rotation.x = Math.PI / 2; led.position.set(C.x, 0.125, 0); scene.add(led);
-
-  // chute + rack
-  const pOut = hole.clone().addScaledVector(D, 0.1);
-  const entry = new THREE.Vector3(C.x + 0.05, RACK_Y, RACK_Z);
-  const bend = new THREE.Vector3(C.x + 0.025, (pOut.y + RACK_Y) / 2 - 0.04, (pOut.z + RACK_Z) / 2);
-  const entryIn = entry.clone().add(new THREE.Vector3(-0.05, 0, 0));
-  m.chute = new THREE.CatmullRomCurve3([hole.clone().addScaledVector(D, 0.035), pOut, bend, entryIn]);
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(m.chute, 64, 0.088, 20, false), M.tube));
-  m.rackEnd = entry.x + SLOT_GAP * m.draw + 0.08;
-  const rx0 = entry.x - 0.12;
-  const rack = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, m.rackEnd - rx0, 24, 1, true), M.tube);
-  rack.rotation.z = Math.PI / 2; rack.position.set((rx0 + m.rackEnd) / 2, RACK_Y, RACK_Z); scene.add(rack);
-  for (const x of [rx0, m.rackEnd]) { const c = cyl(0.095, 0.095, 0.02, M.chrome, 32); c.rotation.z = Math.PI / 2; c.position.set(x, RACK_Y, RACK_Z); scene.add(c); }
-  for (const x of [entry.x + 0.03, m.rackEnd - 0.06]) { const p = cyl(0.018, 0.018, RACK_Y - 0.09, M.chrome, 16); p.position.set(x, (RACK_Y - 0.09) / 2, RACK_Z); scene.add(p); }
-  m.entryIn = entryIn;
-
-  // paddle: three blades of boxes hugging the drum floor + hub (one kinematic body)
+// ------------------------------------------------------------ main machine: upright wheel + loading rack
+{
+  const m = MAIN, R = m.R, DW = m.DW;
+  const C = V3(m.x, PED_H + m.standH + R, 0); m.C = C;
+  m.hole = V3(C.x, C.y - R, C.z); m.out = V3(0, -1, 0);
+  pedestal(C.x, m.pedR);
+  // clear drum: side wall split around the top (loading) and bottom (exit) openings, glass faces
+  const gt = Math.asin(0.2 / R), gb = Math.asin(0.12 / R);
+  for (const [s, l] of [[gb, Math.PI - gt - gb], [Math.PI + gt, Math.PI - gt - gb]]) {
+    const w = mesh(new THREE.CylinderGeometry(R, R, DW, 72, 1, true, s, l), M.glassSide, false);
+    w.rotation.x = Math.PI / 2; add(w, C.x, C.y, C.z);
+  }
+  for (const z of [-DW / 2, DW / 2]) {
+    add(mesh(new THREE.CircleGeometry(R, 72), M.glass, false), C.x, C.y, C.z + z);
+    add(mesh(new THREE.TorusGeometry(R + 0.012, 0.028, 12, 96), M.chrome), C.x, C.y, C.z + z + Math.sign(z) * 0.01);
+    const boss = mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.04, 40), M.white); boss.rotation.x = Math.PI / 2;
+    add(boss, C.x, C.y, C.z + z + Math.sign(z) * 0.03);
+  }
+  // mixing arms: six thin spokes staggered front/back (one kinematic body)
   const body = new CANNON.Body({ type: CANNON.Body.KINEMATIC, mass: 0, material: padMat });
   body.position.set(C.x, C.y, C.z);
   const vis = new THREE.Group(); scene.add(vis);
-  const surf = r => -Math.sqrt(Math.max(R * R - r * r, 0));
-  const rmax = 0.71 * R, H = 0.16 * Math.max(R, 0.8), T = 0.045, N = 7;
+  const r0 = 0.15, r1 = R - 0.05, ROD = 0.022;
+  for (let k = 0; k < 6; k++) {
+    const a = k * Math.PI / 3, z = (k % 2 ? -1 : 1) * (DW / 2 - 0.07), rm = (r0 + r1) / 2;
+    const q = new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), a);
+    const pos = V3(rm * Math.cos(a), rm * Math.sin(a), z);
+    body.addShape(new CANNON.Box(new CANNON.Vec3((r1 - r0) / 2, ROD, ROD)), new CANNON.Vec3(pos.x, pos.y, pos.z), new CANNON.Quaternion(q.x, q.y, q.z, q.w));
+    const rod = mesh(new THREE.CylinderGeometry(ROD, ROD, r1 - r0, 12), M.inner, false);
+    rod.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), Math.PI / 2));
+    rod.position.copy(pos); vis.add(rod);
+  }
+  body.addShape(new CANNON.Box(new CANNON.Vec3(r0 * 0.9, r0 * 0.9, DW / 2 - 0.015)));
+  const hub = mesh(new THREE.CylinderGeometry(r0, r0, DW - 0.03, 32), M.white); hub.rotation.x = Math.PI / 2; vis.add(hub);
+  world.addBody(body);
+  m.mixer = body; m.mixerVis = vis; m.axis = 'z'; m.startAngle = 0;   // no spoke points straight up while loading
+  // clear Y-shaped stand + catch block under the exit
+  const rimY = C.y - R * Math.cos(0.7), rimX = R * Math.sin(0.7);
+  for (const sg of [-1, 1]) {
+    const a = V3(C.x + sg * 0.22, PED_H, 0), b = V3(C.x + sg * rimX, rimY, 0), d = b.clone().sub(a);
+    const leg = mesh(new THREE.BoxGeometry(0.07, d.length() + 0.06, DW + 0.08), M.acrylic, false);
+    leg.position.copy(a).add(b).multiplyScalar(0.5); leg.rotation.z = -Math.atan2(d.x, d.y); scene.add(leg);
+  }
+  const ch = m.hole.y - PED_H - 0.04;
+  add(mesh(new THREE.BoxGeometry(0.34, ch, DW + 0.08), M.acrylic, false), C.x, PED_H + ch / 2, 0);
+  const valve = mesh(new THREE.BoxGeometry(0.34, 0.02, DW + 0.05), M.chrome); add(valve, C.x, m.hole.y - 0.014, 0);
+  // chute + results rail in front
+  const railY = PED_H + 0.16, railZ = DW / 2 + 0.36;
+  const p1 = m.hole.clone().add(V3(0, -0.2, 0));
+  railFor(m, [m.hole.clone().add(V3(0, -0.035, 0)), p1, V3(C.x, (p1.y + railY) / 2, railZ * 0.55), V3(C.x, railY, railZ)]);
+  // loading rack, gate, funnel, lid
+  const W = m.cols * PITCH, DEP = 0.15, topY = C.y + R, thR = 0.19;
+  const fBot = topY + 0.03, fTopR = W / 2 + 0.08, fH = Math.max(0.35, (fTopR - thR) * 0.85);
+  const gateY = fBot + fH + 0.08, rackH = m.rows * (2 * BALL_R + 0.002) + 0.06;
+  m.funnel = { bot: fBot, h: fH, r0: thR, r1: fTopR, top: topY };
+  const funnel = mesh(new THREE.CylinderGeometry(fTopR, thR, fH, 48, 1, true), M.clear, false); add(funnel, C.x, fBot + fH / 2, 0);
+  const frim = mesh(new THREE.TorusGeometry(fTopR, 0.012, 8, 64), M.chrome); frim.rotation.x = Math.PI / 2; add(frim, C.x, fBot + fH, 0);
+  const rack = new THREE.Group(); rack.position.set(C.x, gateY + rackH / 2, 0); scene.add(rack);
+  for (const z of [-(DEP / 2 + 0.004), DEP / 2 + 0.004]) { const p = mesh(new THREE.BoxGeometry(W + 0.02, rackH, 0.008), M.clear, false); p.position.z = z; rack.add(p); }
+  for (let i = 0; i <= m.cols; i++) { const p = mesh(new THREE.BoxGeometry(0.006, rackH, DEP), M.clear, false); p.position.x = -W / 2 + PITCH * i; rack.add(p); }
+  for (const yy of [-rackH / 2 - 0.035, rackH / 2 + 0.012]) for (const z of [-(DEP / 2 + 0.022), DEP / 2 + 0.022]) {
+    const b = mesh(new THREE.BoxGeometry(W + 0.07, 0.025, 0.022), M.chrome); b.position.set(0, yy, z); rack.add(b);
+  }
+  for (const x of [-(W / 2 + 0.03), W / 2 + 0.03]) {
+    for (const z of [-(DEP / 2 + 0.022), DEP / 2 + 0.022]) { const b = mesh(new THREE.BoxGeometry(0.022, rackH + 0.07, 0.022), M.chrome); b.position.set(x, 0, z); rack.add(b); }
+    const h = gateY - 0.04 - PED_H, postZ = -(DW / 2 + 0.07);
+    add(mesh(new THREE.CylinderGeometry(0.016, 0.016, h, 12), M.chrome), C.x + x, PED_H + h / 2, postZ);
+    add(mesh(new THREE.BoxGeometry(0.02, 0.02, Math.abs(postZ) - DEP / 2), M.chrome), C.x + x, gateY - 0.035, (postZ - DEP / 2) / 2);
+  }
+  m.gate = add(mesh(new THREE.BoxGeometry(W + 0.04, 0.02, DEP + 0.03), M.chrome), C.x, gateY - 0.01, 0);
+  m.gateW = W;
+  m.lid = add(mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.016, 48), M.chrome), C.x, topY + 0.011, 0);
+  m.lidOpenX = C.x + (0.25 + 0.42);
+  m.start = [];
+  for (let n = 1; n <= m.n; n++) {
+    const i = n - 1, row = m.rows - 1 - Math.floor(i / m.cols), col = i % m.cols;
+    m.start.push(V3(C.x - W / 2 + PITCH * (col + 0.5), gateY + BALL_R + 0.001 + row * (2 * BALL_R + 0.002), 0));
+  }
+  makeBalls(m);
+}
+
+// ------------------------------------------------------------ star machine: glass sphere with inner shelves
+{
+  const m = STARS, R = m.R;
+  const C = V3(m.x, PED_H + m.standH + R, 0); m.C = C;
+  m.hole = C.clone().addScaledVector(D, R); m.out = D.clone();
+  pedestal(C.x, m.pedR);
+  const holeAng = Math.asin(0.1 / R);
+  const g = new THREE.SphereGeometry(R, 72, 48, 0, Math.PI * 2, 0, Math.PI - holeAng);
+  g.applyQuaternion(qFrom(V3(0, -1, 0), D));
+  add(mesh(g, M.glass, false), C.x, C.y, C.z);
+  const ring = mesh(new THREE.TorusGeometry(0.1, 0.016, 12, 48), M.chrome);
+  ring.quaternion.copy(qFrom(V3(0, 0, 1), D)); ring.position.copy(m.hole).addScaledVector(D, 0.006); scene.add(ring);
+  // paddle: three blades hugging the bowl
+  const body = new CANNON.Body({ type: CANNON.Body.KINEMATIC, mass: 0, material: padMat });
+  body.position.set(C.x, C.y, C.z);
+  const vis = new THREE.Group(); scene.add(vis);
+  const surf = r => -Math.sqrt(Math.max(R * R - r * r, 0)), GAP = 0.025;
+  const rmax = 0.71 * R, H = 0.13, TH = 0.04, N = 7;
   for (let b = 0; b < 3; b++) {
     const a = b * 2 * Math.PI / 3;
     for (let i = 0; i < N; i++) {
-      const ra = 0.09 + (rmax - 0.09) * i / N, rb = 0.09 + (rmax - 0.09) * (i + 1) / N;
+      const ra = 0.08 + (rmax - 0.08) * i / N, rb = 0.08 + (rmax - 0.08) * (i + 1) / N;
       const ya = surf(ra), yb = surf(rb), rc = (ra + rb) / 2, ym = (ya + yb) / 2;
       const sl = Math.atan2(yb - ya, rb - ra), len = Math.hypot(rb - ra, yb - ya);
       const h = H * (1 - 0.35 * rc / rmax), off = GAP + h / 2;
       const cr = rc - Math.sin(sl) * off, cy = ym + Math.cos(sl) * off;
-      const pos = new THREE.Vector3(cr * Math.cos(a), cy, -cr * Math.sin(a));
-      const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a)
-        .multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), sl));
+      const pos = V3(cr * Math.cos(a), cy, -cr * Math.sin(a));
+      const q = new THREE.Quaternion().setFromAxisAngle(V3(0, 1, 0), a).multiply(new THREE.Quaternion().setFromAxisAngle(V3(0, 0, 1), sl));
       const hx = len / 2 + 0.006;
-      body.addShape(new CANNON.Box(new CANNON.Vec3(hx, h / 2, T / 2)), new CANNON.Vec3(pos.x, pos.y, pos.z), new CANNON.Quaternion(q.x, q.y, q.z, q.w));
-      const bm = new THREE.Mesh(new THREE.BoxGeometry(hx * 2, h, T), M.chrome);
-      bm.position.copy(pos); bm.quaternion.copy(q); bm.castShadow = true; vis.add(bm);
+      body.addShape(new CANNON.Box(new CANNON.Vec3(hx, h / 2, TH / 2)), new CANNON.Vec3(pos.x, pos.y, pos.z), new CANNON.Quaternion(q.x, q.y, q.z, q.w));
+      const bm = mesh(new THREE.BoxGeometry(hx * 2, h, TH), M.inner, false); bm.position.copy(pos); bm.quaternion.copy(q); vis.add(bm);
     }
   }
-  const hubY = surf(0) + GAP + 0.09;
-  body.addShape(new CANNON.Cylinder(0.07, 0.11, 0.18, 20), new CANNON.Vec3(0, hubY, 0));
-  const hub = cyl(0.07, 0.11, 0.18, M.chrome, 32); hub.position.y = hubY; vis.add(hub);
+  const hubY = surf(0) + GAP + 0.08;
+  body.addShape(new CANNON.Cylinder(0.06, 0.1, 0.16, 16), new CANNON.Vec3(0, hubY, 0));
+  const hub = mesh(new THREE.CylinderGeometry(0.06, 0.1, 0.16, 32), M.white); hub.position.y = hubY; vis.add(hub);
   world.addBody(body);
-  m.paddle = body; m.paddleVis = vis;
-
-  // balls
-  m.balls = [];
-  for (let n = 1; n <= m.n; n++) {
-    const mesh = new THREE.Mesh(ballGeo, new THREE.MeshPhysicalMaterial({ map: ballTexture(m, n), roughness: 0.28, clearcoat: 0.9, clearcoatRoughness: 0.12 }));
-    mesh.castShadow = true; scene.add(mesh);
-    const bb = new CANNON.Body({ mass: 0.03, shape: new CANNON.Sphere(BALL_R), material: ballMat, linearDamping: 0.04, angularDamping: 0.1 });
-    m.balls.push({ n, m, mesh, body: bb, inWorld: false, tween: null });
+  m.mixer = body; m.mixerVis = vis; m.axis = 'y'; m.startAngle = 0;
+  // clear stand block + seat ring
+  const hb = C.y - R - PED_H + 0.02;
+  add(mesh(new THREE.BoxGeometry(0.42, hb, 0.42), M.acrylic, false), C.x, PED_H + hb / 2, -0.05);
+  const seat = mesh(new THREE.TorusGeometry(0.26, 0.015, 8, 48), M.chrome); seat.rotation.x = Math.PI / 2; add(seat, C.x, C.y - R + 0.03, 0);
+  // two shelves inside the sphere, hinged at the back: 1-6 above 7-12
+  const W = m.cols * PITCH, DEP = 0.15;
+  m.shelves = []; m.start = [];
+  [C.y + 0.1, C.y - 0.12].forEach((y, k) => {
+    const pivot = new THREE.Group(); pivot.position.set(C.x, y, -(DEP / 2 + 0.005)); scene.add(pivot);
+    const part = (w, h, d, x, yy, z) => { const p = mesh(new THREE.BoxGeometry(w, h, d), M.inner, false); p.position.set(x, yy, z); pivot.add(p); };
+    part(W + 0.02, 0.012, DEP + 0.01, 0, -0.006, (DEP + 0.01) / 2);
+    part(W + 0.02, 0.045, 0.008, 0, 0.0225, DEP + 0.01);
+    part(W + 0.02, 0.045, 0.008, 0, 0.0225, 0);
+    for (let i = 1; i < m.cols; i++) part(0.006, 0.03, DEP, -W / 2 + PITCH * i, 0.015, (DEP + 0.01) / 2);
+    m.shelves.push({ pivot, y0: y, delay: k * 4 / 30 });
+    for (let i = 0; i < m.cols; i++) m.start.push(V3(C.x - W / 2 + PITCH * (i + 0.5), y + BALL_R + 0.001, 0));
+  });
+  for (const x of [-0.2, 0.2]) {
+    const top = C.y + Math.sqrt(R * R - 0.04) - 0.03, h = top - (C.y - 0.12);
+    add(mesh(new THREE.CylinderGeometry(0.008, 0.008, h, 10), M.inner, false), C.x + x, C.y - 0.12 + h / 2, -(DEP / 2 + 0.005));
   }
+  const pOut = m.hole.clone().addScaledVector(D, 0.1);
+  const railY = PED_H + 0.16, railZ = R * Math.sin(TILT) + 0.32;
+  const entry = V3(C.x + 0.1, railY, railZ);
+  railFor(m, [m.hole.clone().addScaledVector(D, 0.035), pOut, V3(C.x + 0.06, (pOut.y + railY) / 2 - 0.03, (pOut.z + railZ) / 2), entry]);
+  makeBalls(m);
 }
 
-// ------------------------------------------------------------ simulation state
-let sim = null;          // current draw
+// ------------------------------------------------------------ simulation
+let sim = null;
 let state = 'loading';   // loading | ready | running | paused | done
 
-function spawn(m, r) {
-  const pts = [], g = 0.17;
-  for (let z = -6; z <= 6; z++) for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) {
-    const p = new THREE.Vector3(x * g + (r() - 0.5) * 0.04, y * g + (r() - 0.5) * 0.04, z * g + (r() - 0.5) * 0.04);
-    if (p.length() < m.R - 0.2 && p.y > -0.3 * m.R) pts.push(p.add(m.C));
-  }
-  for (let i = pts.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pts[i], pts[j]] = [pts[j], pts[i]]; }
-  return pts;
-}
-
-function resetSim(seed) {
-  const r = rng(seed);
+function placeAtStart(r) {
   for (const m of MACH) {
-    m.paddle.quaternion.set(0, 0, 0, 1); m.paddle.angularVelocity.set(0, 0, 0);
-    const pts = spawn(m, r);
+    m.mixer.quaternion.setFromAxisAngle(m.axis === 'z' ? new CANNON.Vec3(0, 0, 1) : new CANNON.Vec3(0, 1, 0), m.startAngle);
+    m.mixer.angularVelocity.set(0, 0, 0);
     m.balls.forEach((b, i) => {
       if (b.inWorld) world.removeBody(b.body);
-      b.body.position.set(pts[i].x, pts[i].y, pts[i].z);
-      b.body.velocity.set(0, 0, 0); b.body.angularVelocity.set(0, 0, 0);
-      const e = new THREE.Euler(r() * 6.283, r() * 6.283, r() * 6.283);
-      const q = new THREE.Quaternion().setFromEuler(e);
+      b.inWorld = false; b.inside = m.kind === 'sphere'; b.tween = null;
+      const p = m.start[i].clone();
+      if (r) p.add(V3((r() - 0.5) * 0.006, 0, (r() - 0.5) * 0.006));      // a few mm: enough to change the draw
+      const q = r ? new THREE.Quaternion().setFromEuler(new THREE.Euler(r() * 6.283, r() * 6.283, r() * 6.283))
+                  : new THREE.Quaternion();
+      b.body.position.set(p.x, p.y, p.z); b.body.velocity.set(0, 0, 0); b.body.angularVelocity.set(0, 0, 0);
       b.body.quaternion.set(q.x, q.y, q.z, q.w);
-      world.addBody(b.body); b.inWorld = true; b.tween = null;
-      b.mesh.position.copy(pts[i]); b.mesh.quaternion.copy(q);
+      b.mesh.position.copy(p); b.mesh.quaternion.copy(q);
     });
   }
-  world.contacts.length = 0;
+  MAIN.gate.position.x = MAIN.C.x; MAIN.lid.position.x = MAIN.lidOpenX;
+  for (const s of STARS.shelves) { s.pivot.rotation.x = 0; s.pivot.position.y = s.y0; }
 }
 
-function contain() {
-  for (const m of MACH) {
-    const max = m.R - BALL_R;
+function release(m) {
+  for (const b of m.balls) if (!b.inWorld && !b.tween) { world.addBody(b.body); b.inWorld = true; }
+}
+
+function speedOf(m, t) {
+  const w = -m.rps * 2 * Math.PI;
+  const start = m === MAIN ? T.mainSpin : T.starSpin;
+  let k = Math.min(1, Math.max(0, (t - start) / 2));
+  if (m === MAIN) k *= 1 - smooth((t - T.mainStop) / 1);
+  if (m === STARS) {
+    // reverse direction every 1.6 s (smoothly): breaks up the carousel so the stars really mix
+    k *= Math.tanh(3 * Math.cos(Math.PI * Math.max(0, t - start - 2) / 1.6));
+    if (sim.stopAt != null) k *= 1 - smooth((t - (sim.stopAt - SETTLE)) / 1.2);
+  }
+  return w * k;
+}
+
+function bounce(v, nx, ny, nz, e = 0.55) {
+  const vn = v.x * nx + v.y * ny + v.z * nz;
+  if (vn > 0) { const k = (1 + e) * vn; v.x -= k * nx; v.y -= k * ny; v.z -= k * nz; }
+}
+function contain(t) {
+  // main wheel: funnel while loading, then the drum (a short cylinder on a front-to-back axle)
+  { const m = MAIN, C = m.C, f = m.funnel, maxR = m.R - BALL_R, maxZ = m.DW / 2 - BALL_R;
     for (const b of m.balls) {
       if (!b.inWorld) continue;
       const p = b.body.position, v = b.body.velocity;
-      const dx = p.x - m.C.x, dy = p.y - m.C.y, dz = p.z - m.C.z;
-      const L = Math.hypot(dx, dy, dz);
-      if (L > max) {
-        const nx = dx / L, ny = dy / L, nz = dz / L;
-        p.set(m.C.x + nx * max, m.C.y + ny * max, m.C.z + nz * max);
-        const vn = v.x * nx + v.y * ny + v.z * nz;
-        if (vn > 0) { const k = 1.55 * vn; v.x -= k * nx; v.y -= k * ny; v.z -= k * nz; }
-        v.x *= 0.997; v.y *= 0.997; v.z *= 0.997;
+      if (!b.inside) {
+        if (p.y < f.top - 0.16) b.inside = true;
+        else if (p.y < f.bot + f.h + 0.05) {
+          const rr = (p.y > f.bot ? f.r0 + (p.y - f.bot) / f.h * (f.r1 - f.r0) : f.r0) - BALL_R;
+          const dx = p.x - C.x, dz = p.z - C.z, L = Math.hypot(dx, dz);
+          if (L > rr) { const nx = dx / L, nz = dz / L; p.x = C.x + nx * rr; p.z = C.z + nz * rr; bounce(v, nx, 0, nz, 0.3); }
+          continue;
+        } else continue;
       }
-    }
-  }
+      const dx = p.x - C.x, dy = p.y - C.y, L = Math.hypot(dx, dy);
+      if (L > maxR) { const nx = dx / L, ny = dy / L; p.x = C.x + nx * maxR; p.y = C.y + ny * maxR; bounce(v, nx, ny, 0); v.x *= 0.997; v.y *= 0.997; }
+      if (p.z - C.z > maxZ) { p.z = C.z + maxZ; bounce(v, 0, 0, 1); }
+      if (p.z - C.z < -maxZ) { p.z = C.z - maxZ; bounce(v, 0, 0, -1); }
+    } }
+  // star sphere
+  { const m = STARS, C = m.C, max = m.R - BALL_R;
+    for (const b of m.balls) {
+      if (!b.inWorld) continue;
+      const p = b.body.position, v = b.body.velocity;
+      const dx = p.x - C.x, dy = p.y - C.y, dz = p.z - C.z, L = Math.hypot(dx, dy, dz);
+      if (L > max) { const nx = dx / L, ny = dy / L, nz = dz / L; p.set(C.x + nx * max, C.y + ny * max, C.z + nz * max); bounce(v, nx, ny, nz); v.x *= 0.997; v.y *= 0.997; v.z *= 0.997; }
+    } }
 }
 
-function paddleSpeed(m, t) {
-  const w = -m.rps * 2 * Math.PI;
-  if (sim && sim.stopAt != null && t > sim.stopAt - SETTLE) return w * Math.max(0, 1 - (t - (sim.stopAt - SETTLE)) / 1.2);
-  return w * Math.min(1, t / 2);
-}
-
-// path of a drawn ball: drum -> valve -> chute -> rack slot
+// path of a drawn ball: drum -> exit -> chute -> slot on the rail
 function makeTween(b, k, t0) {
-  const m = b.m, start = new THREE.Vector3().copy(b.body.position);
-  const inside = m.hole.clone().addScaledVector(D, -0.06), valve = m.hole.clone().addScaledVector(D, 0.035);
-  const slot = new THREE.Vector3(m.rackEnd - 0.06 - BALL_R - k * SLOT_GAP, RACK_Y, RACK_Z);
-  const d1 = 0.27, d2 = 0.12, d3 = 0.6, d4 = 0.62 + 0.07 * (m.draw - k);
+  const m = b.m, start = V3(b.body.position.x, b.body.position.y, b.body.position.z);
+  const inside = m.hole.clone().addScaledVector(m.out, -0.06), first = m.chute.getPointAt(0);
+  const slot = m.slots[k], entry = m.chute.getPointAt(1);
+  const d1 = 0.27, d2 = 0.2, d3 = Math.max(0.45, m.chute.getLength() / 1.5), d4 = 0.55 + 0.1 * (m.draw - k);
   const q = new THREE.Quaternion(b.body.quaternion.x, b.body.quaternion.y, b.body.quaternion.z, b.body.quaternion.w);
   return {
-    t0, k, total: d1 + d2 + d3 + d4, q, last: start.clone(), rackLeg: d4, rackStart: d1 + d2 + d3,
+    t0, k, total: d1 + d2 + d3 + d4, q, last: start.clone(), railLeg: d4, railStart: d1 + d2 + d3,
     pos(t) {
       let u = t - t0;
       if (u < d1) return start.clone().lerp(inside, smooth(u / d1)); u -= d1;
-      if (u < d2) { const x = u / d2; return inside.clone().lerp(valve, x * x); } u -= d2;
-      if (u < d3) { const x = u / d3; return m.chute.getPointAt(Math.min(1, x * (0.45 + 0.55 * x))); } u -= d3;
-      const x = Math.min(1, u / d4); return m.entryIn.clone().lerp(slot, 1 - Math.pow(1 - x, 2.4));
+      if (u < d2) { const x = u / d2; return inside.clone().lerp(first, x * x); } u -= d2;
+      if (u < d3) { const x = u / d3; return m.chute.getPointAt(Math.min(1, x * (0.5 + 0.5 * x))); } u -= d3;
+      const x = Math.min(1, u / d4); return entry.clone().lerp(slot, 1 - Math.pow(1 - x, 2.4));
     },
   };
 }
-const UP = new THREE.Vector3(0, 1, 0), ID = new THREE.Quaternion();
+const UP = V3(0, 1, 0), ID = new THREE.Quaternion();
 function updateTween(b, t) {
   const tw = b.tween, p = tw.pos(Math.min(t, tw.t0 + tw.total));
-  const dlt = p.clone().sub(tw.last);
-  const dist = dlt.length();
+  const dlt = p.clone().sub(tw.last), dist = dlt.length();
   if (dist > 1e-6) {
     const axis = new THREE.Vector3().crossVectors(UP, dlt).normalize();
     if (axis.lengthSq() > 0.5) tw.q.premultiply(new THREE.Quaternion().setFromAxisAngle(axis, dist / BALL_R));
   }
-  const u = t - tw.t0 - tw.rackStart;
-  if (u > tw.rackLeg * 0.45) tw.q.slerp(ID, Math.min(1, (u - tw.rackLeg * 0.45) / (tw.rackLeg * 0.55)) ** 2);
+  const u = t - tw.t0 - tw.railStart;
+  if (u > tw.railLeg * 0.45) tw.q.slerp(ID, Math.min(1, (u - tw.railLeg * 0.45) / (tw.railLeg * 0.55)) ** 2);
   tw.last.copy(p);
   b.mesh.position.copy(p); b.mesh.quaternion.copy(tw.q);
   if (!tw.landed && t >= tw.t0 + tw.total) { tw.landed = true; onLanded(b); }
 }
 
+function animateParts(t) {
+  const m = MAIN;
+  const g = smooth((t - T.mainRelease) / 0.4) - smooth((t - T.mainRelease - 3) / 0.4);
+  m.gate.position.x = m.C.x - (m.gateW + 0.15) * g;
+  m.lid.position.x = m.lidOpenX + (m.C.x - m.lidOpenX) * smooth((t - T.mainLid) / 0.33);
+  for (const s of STARS.shelves) {
+    const k = smooth((t - T.starRelease - s.delay) / 0.27);
+    s.pivot.rotation.x = k * 1.75;                        // front edge tips down
+    s.pivot.position.y = s.y0 + (STARS.C.y + 0.28 - s.y0) * smooth((t - T.starRelease - 0.6) / 0.8);
+  }
+}
+
 function stepOnce() {
   const t = sim.step * STEP;
-  for (const m of MACH) m.paddle.angularVelocity.set(0, paddleSpeed(m, t), 0);
+  if (!sim.mainOut && t >= T.mainRelease) { release(MAIN); sim.mainOut = true; }
+  if (!sim.starsOut && t >= T.starRelease + 0.1) { release(STARS); sim.starsOut = true; }
+  for (const m of MACH) {
+    const w = speedOf(m, t);
+    if (m.axis === 'z') m.mixer.angularVelocity.set(0, 0, w); else m.mixer.angularVelocity.set(0, w, 0);
+  }
   world.step(STEP);
-  contain();
+  contain(t);
   sim.step++;
   while (sim.ev < EVENTS.length && EVENTS[sim.ev].step === sim.step) {
-    const e = EVENTS[sim.ev++], m = MACH[e.mi];
-    const hole = m.hole;
+    const e = EVENTS[sim.ev++], m = MACH[e.mi], hole = m.hole;
     let best = null, bd = 1e9;
-    for (const b of m.balls) if (b.inWorld) {
+    for (const b of m.balls) if (b.inWorld && b.inside) {
       const p = b.body.position, d = Math.hypot(p.x - hole.x, p.y - hole.y, p.z - hole.z);
       if (d < bd) { bd = d; best = b; }
     }
@@ -408,10 +561,9 @@ function resetChips() {
   starChips.innerHTML = Array.from({ length: 2 }, () => '<span class="chip star"><span>★</span></span>').join('');
 }
 function onLanded(b) {
-  const isStar = b.m.name === 'Stars';
-  const box = isStar ? starChips : mainChips;
+  const box = b.m === STARS ? starChips : mainChips;
   const chip = box.children[b.tween.k];
-  chip.classList.add('on'); chip.style.setProperty('--c', ballColor(b.m, b.n));
+  chip.classList.add('on');
   chip.firstElementChild.textContent = b.n;
 }
 
@@ -427,12 +579,13 @@ function renderHistory() {
     <li class="row">
       <span class="n">#${esc(h.n)}</span>
       <div class="balls">
-        ${h.main.map(x => `<span class="mini" style="--c:${ballColor(MACH[0], x)}">${esc(x)}</span>`).join('')}
+        ${h.main.map(x => `<span class="mini">${esc(x)}</span>`).join('')}
         <span class="sep" style="height:22px"></span>
         ${h.stars.map(x => `<span class="mini star">${esc(x)}</span>`).join('')}
-        <span class="meta">&nbsp;${esc(h.time)}</span>
+        <span class="meta">&nbsp;${esc(h.time)}${h.v === VERSION ? '' : ' · earlier machines'}</span>
       </div>
-      <button class="rp" data-n="${esc(h.n)}">Replay</button>
+      ${h.v === VERSION ? `<button class="rp" data-n="${esc(h.n)}">Replay</button>`
+                        : `<span class="meta" title="Drawn on the earlier version of the machines, so it can't be replayed here">No replay</span>`}
     </li>`).join('');
 }
 $('hist').addEventListener('click', e => {
@@ -468,28 +621,33 @@ function updateStatus() {
   if (state === 'ready') { status.textContent = 'Ready. Press Play for a new draw'; return; }
   if (state === 'done') { status.textContent = sim.replay ? `Replay of draw #${sim.replay.n} complete` : `Draw #${sim.n} complete`; return; }
   const t = sim.step * STEP, label = sim.replay ? `Replay #${sim.replay.n}` : `Draw #${sim.n}`;
-  const nd = sim.ev;
+  const nd = sim.ev, inS = x => `${Math.max(0, x - t).toFixed(1)} s`;
   let msg;
-  if (nd === 0) msg = `Mixing… first ball in ${Math.max(0, MIX - t).toFixed(1)} s`;
-  else if (nd < EVENTS.length) { const e = EVENTS[nd], m = MACH[e.mi]; msg = `${m.name === 'Stars' ? 'Star' : 'Number'} ${e.k + 1} of ${m.draw} in ${Math.max(0, e.step * STEP - t).toFixed(1)} s`; }
-  else msg = 'Last ball on its way…';
+  if (t < T.mainRelease + 3) msg = 'Loading the wheel…';
+  else if (nd === 0) msg = `Mixing… first number in ${inS(T.mainDraws[0])}`;
+  else if (nd < 5) msg = `Number ${nd + 1} of 5 in ${inS(T.mainDraws[nd])}`;
+  else if (t < T.starRelease) msg = 'Wheel stopping…';
+  else if (t < T.starSpin + 1) msg = 'Releasing the stars…';
+  else if (nd < 7) msg = `Star ${nd - 4} of 2 in ${inS(T.starDraws[nd - 5])}`;
+  else msg = 'Last star on its way…';
   status.textContent = `${label} · ${msg}${state === 'paused' ? ' · paused' : ''}`;
 }
 
 function startDraw(seed, replayOf = null) {
   seed = seed ?? ((Math.random() * 2 ** 31) >>> 0 || 1);
-  resetSim(seed);
-  sim = { seed, step: 0, ev: 0, drawn: [[], []], stopAt: null, replay: replayOf,
+  placeAtStart(rng(seed));
+  world.contacts.length = 0;
+  sim = { seed, step: 0, ev: 0, drawn: [[], []], stopAt: null, replay: replayOf, mainOut: false, starsOut: false,
           n: replayOf ? replayOf.n : (history.reduce((a, h) => Math.max(a, h.n), 0) + 1) };
   acc = 0; resetChips(); setState('running');
 }
 function finish() {
   setState('done');
-  for (const m of MACH) m.paddle.angularVelocity.set(0, 0, 0);
+  for (const m of MACH) m.mixer.angularVelocity.set(0, 0, 0);
   if (!sim.replay) {
     const now = new Date();
     const time = now.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ' ' + now.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    history.push({ n: sim.n, seed: sim.seed, time, main: sim.drawn[0], stars: sim.drawn[1] });
+    history.push({ n: sim.n, seed: sim.seed, time, main: sim.drawn[0], stars: sim.drawn[1], v: VERSION });
     saveHistory(); renderHistory();
   }
 }
@@ -511,8 +669,8 @@ function resize() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const vfov = camera.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect);
-  const dist = Math.max(6.6, 2.35 / Math.tan(hfov / 2));
-  if (!resize.done) { camera.position.copy(controls.target).add(new THREE.Vector3(0.12, 0.38, 1).normalize().multiplyScalar(dist)); resize.done = true; }
+  const dist = Math.max(10.2, 3.0 / Math.tan(hfov / 2), 2.55 / Math.tan(vfov / 2));
+  if (!resize.done) { camera.position.copy(controls.target).add(V3(0.06, 0.16, 1).normalize().multiplyScalar(dist)); resize.done = true; }
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(view);
@@ -525,31 +683,28 @@ function frame(now) {
     let n = 0;
     while (acc >= STEP && state === 'running' && n < 60) { stepOnce(); acc -= STEP; n++; }
   }
-  if (sim) {
-    const t = sim.step * STEP;
-    for (const m of MACH) {
-      m.paddleVis.position.copy(m.paddle.position); m.paddleVis.quaternion.copy(m.paddle.quaternion);
-      for (const b of m.balls) {
-        if (b.inWorld) { b.mesh.position.copy(b.body.position); b.mesh.quaternion.copy(b.body.quaternion); }
-        else if (b.tween) updateTween(b, t);
-      }
+  const t = sim ? sim.step * STEP : 0;
+  animateParts(t);
+  for (const m of MACH) {
+    m.mixerVis.position.copy(m.mixer.position); m.mixerVis.quaternion.copy(m.mixer.quaternion);
+    for (const b of m.balls) {
+      if (b.inWorld) { b.mesh.position.copy(b.body.position); b.mesh.quaternion.copy(b.body.quaternion); }
+      else if (b.tween) updateTween(b, t);
     }
-    updateStatus();
   }
+  if (sim) updateStatus();
   controls.update();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
-// opening scene: balls already resting in the drums
+// opening scene: balls lined up in the rack and on the star shelves, as before a real draw
 renderHistory(); resetChips();
 const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
 fontsReady.then(() => {
   for (const m of MACH) for (const b of m.balls) { b.mesh.material.map.dispose(); b.mesh.material.map = ballTexture(m, b.n); b.mesh.material.needsUpdate = true; }
 });
-resetSim(12345);
-sim = { seed: 12345, step: 0, ev: 0, drawn: [[], []], stopAt: null, replay: null, n: 0 };
-for (let i = 0; i < 360; i++) { world.step(STEP); contain(); }
+placeAtStart(null);
 $('loading').remove();
 setState('ready'); status.textContent = 'Ready. Press Play for a new draw';
 window.__lottery = { get state() { return state; }, get sim() { return sim; }, startDraw, stepOnce };
